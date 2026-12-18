@@ -211,3 +211,26 @@ A documentação acadêmica do projeto está em `docs/Documentacao_Sistema_Bibli
 ## Estado do projeto
 
 Esta publicação representa uma versão de referência do projeto para portfólio. Melhorias e correções futuras devem ser registradas em commits e releases separados.
+
+## Capturas de tela
+
+### Tela de login
+![Login](docs/images/Login.png)
+
+### Dashboard
+![Dashboard](docs/images/Dashboard.png)
+
+### Cadastro e gerenciamento de livros
+![Cadastro de livros](docs/images/Cadastro%20de%20Livros.png)
+
+### Gerenciamento de exemplares
+![Exemplares](docs/images/Exemplares.png)
+
+### Empréstimos e devoluções
+![Empréstimos](docs/images/Emprestimos.png)
+
+### Histórico do livro
+![Histórico do livro](docs/images/Hist%C3%B3rico%20do%20livro.png)
+
+### Advertências e bloqueios
+![Advertências](docs/images/Advert%C3%AAncias.png)
