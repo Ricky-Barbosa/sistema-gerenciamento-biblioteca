@@ -4,12 +4,25 @@ Aplicação web para apoiar o gerenciamento de uma biblioteca, com cadastro e co
 
 > **Projeto acadêmico/portfólio.** Antes de utilizar em ambiente real, revise as configurações de segurança, políticas de backup, permissões do banco e implantação HTTPS.
 
-## Tecnologias
+## Tecnologias Utilizadas
 
 - **Frontend:** React, TypeScript, Vite, Tailwind CSS, Axios e React Router.
 - **Backend:** Python, Flask, Flask-CORS e PyMySQL.
 - **Banco de dados:** MySQL 8 (o schema utiliza recursos compatíveis com MariaDB recente).
 - **Autenticação:** sessão/cookie HttpOnly; senhas armazenadas com hash.
+
+## Uso de Inteligência Artificial
+
+Durante o desenvolvimento deste projeto, foram utilizadas ferramentas de Inteligência Artificial como apoio ao processo de implementação e aperfeiçoamento do sistema.
+
+A IA foi utilizada principalmente para:
+
+- Aperfeiçoamento da interface e da experiência do usuário (UI/UX).
+- Apoio na identificação e correção de problemas.
+- Sugestões de melhorias na organização e estruturação do código.
+- Apoio na elaboração e revisão da documentação.
+
+As sugestões geradas pelas ferramentas foram avaliadas e adaptadas conforme as necessidades do projeto, com testes e validações durante o desenvolvimento.
 
 ## Funcionalidades
 
