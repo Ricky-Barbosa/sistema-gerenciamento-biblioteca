@@ -1,0 +1,16 @@
+@tailwind base;@tailwind components;@tailwind utilities;
+:root{--cream:#ffffe5;--mint:#dffda7;--lime:#6ecf42;--green:#31a252;--plum:#6b456c;--ink:#2b1d2c}
+body{@apply bg-[#f8f7f9] font-sans text-ink antialiased}
+:focus-visible{@apply outline-none ring-4 ring-plum/30}
+@layer components{
+.inp{@apply w-full rounded-xl border border-plum/15 bg-white px-3.5 py-2.5 text-sm shadow-sm transition duration-200 placeholder:text-slate-400 hover:border-plum/30 focus:border-brand focus:outline-none focus:ring-4 focus:ring-lime/30}
+.btn{@apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition duration-200 hover:bg-brand-dark hover:shadow-md active:scale-[.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 focus-visible:ring-4 focus-visible:ring-lime/40}
+.btn-ghost{@apply inline-flex items-center justify-center gap-2 rounded-xl border border-plum/15 bg-white px-4 py-2.5 text-sm font-medium text-plum shadow-sm transition duration-200 hover:border-plum/30 hover:bg-plum-50 active:scale-[.97] disabled:opacity-50}
+.btn-danger{@apply inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 active:scale-[.97]}
+}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.anim-rise{animation:rise .35s ease both}.anim-pop{animation:pop .2s ease both}.anim-fade{animation:fade .2s ease both}
+main>*{animation:rise .35s ease both}main>*:nth-child(2){animation-delay:.05s}main>*:nth-child(3){animation-delay:.1s}main>*:nth-child(4){animation-delay:.15s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
