@@ -4,7 +4,7 @@ Aplicação web para apoiar o gerenciamento de uma biblioteca, com cadastro e co
 
 > **Projeto acadêmico/portfólio.** Antes de utilizar em ambiente real, revise as configurações de segurança, políticas de backup, permissões do banco e implantação HTTPS.
 
-## Tecnologias Utilizadas
+## Tecnologias
 
 - **Frontend:** React, TypeScript, Vite, Tailwind CSS, Axios e React Router.
 - **Backend:** Python, Flask, Flask-CORS e PyMySQL.
@@ -64,6 +64,7 @@ sistema-biblioteca/
 ├── .env.example
 ├── .gitignore
 ├── package.json
+├── package-lock.json
 └── README.md
 ```
 
@@ -79,21 +80,47 @@ sistema-biblioteca/
 ### 1. Obter o projeto
 
 ```bash
-git clone URL_DO_REPOSITORIO
-cd sistema-biblioteca
+git clone https://github.com/Ricky-Barbosa/sistema-gerenciamento-biblioteca.git
+cd sistema-gerenciamento-biblioteca
 ```
 
 ### 2. Criar o banco de dados
 
-Execute o script de estrutura:
+Execute o script de estrutura.
+
+**Linux/macOS:**
 
 ```bash
 mysql -u root -p < backend/schema.sql
 ```
 
+**Windows PowerShell:**
+
+```powershell
+Get-Content backend/schema.sql -Raw | mysql -u root -p
+```
+
 O script cria o banco `biblioteca`, as tabelas e as configurações iniciais.
 
-### 3. Configurar o backend
+### 3. Criar usuário para a aplicação
+
+Por segurança, recomenda-se utilizar um usuário específico para a aplicação, em vez de utilizar diretamente o usuário `root` do MySQL.
+
+Após criar o banco de dados, acesse o MySQL com uma conta administrativa e execute:
+
+```sql
+CREATE USER 'biblioteca_app'@'127.0.0.1' IDENTIFIED BY 'SUA_SENHA_FORTE';
+
+GRANT ALL PRIVILEGES ON biblioteca.* TO 'biblioteca_app'@'127.0.0.1';
+
+FLUSH PRIVILEGES;
+```
+
+Utilize a mesma senha configurada em `DB_PASSWORD` no arquivo `backend/.env`.
+
+Caso o MySQL esteja configurado para aceitar conexões por outro host, ajuste a configuração do usuário conforme necessário.
+
+### 4. Configurar o backend
 
 No Windows PowerShell:
 
@@ -133,13 +160,13 @@ python app.py
 
 Por padrão, a API fica disponível em `http://localhost:3000/api`.
 
-### 4. Configurar o frontend
+### 5. Configurar o frontend
 
 Em outro terminal, na pasta raiz do projeto:
 
 ```powershell
 Copy-Item .env.example .env
-npm install
+npm ci
 npm run dev
 ```
 
@@ -147,7 +174,7 @@ A aplicação fica disponível, por padrão, em `http://localhost:5173`.
 
 O arquivo `.env` da raiz deve manter `VITE_DEMO_MODE=false` para utilizar a API Flask. Para demonstração isolada com dados simulados, altere para `VITE_DEMO_MODE=true`.
 
-### 5. Gerar build de produção
+### 6. Gerar build de produção
 
 Na raiz do projeto:
 
