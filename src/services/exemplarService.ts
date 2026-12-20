@@ -14,6 +14,10 @@ export interface ExemplarPayload {
   localizacao: string;
   estado: Exemplar['estado'];
 }
+export interface ExemplarEdicaoPayload {
+  localizacao: string;
+  estado: Exemplar['estado'];
+}
 
 export interface DevolucaoHistorico {
   id: number;
@@ -64,6 +68,17 @@ export const exemplarService = {
     }
 
     return db.criarExemplar(p);
+  },
+
+  async atualizar(
+    id: number,
+    p: ExemplarEdicaoPayload
+  ): Promise<Exemplar> {
+    if (!env.demo) {
+      return (await api.put(`/exemplares/${id}`, p)).data;
+    }
+
+    return db.editarExemplar(id, p);
   },
 
   async historico(id: number): Promise<DevolucaoHistorico[]> {

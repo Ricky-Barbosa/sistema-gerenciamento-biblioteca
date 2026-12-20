@@ -1,3 +1,4 @@
+import { RotateCcw } from 'lucide-react';
 import { useState } from 'react'; import { Card, Table, Badge, Loading, Alert, Modal, useAsync } from '../components/ui'
 import { emprestimoService, EmprestimoView } from '../services/emprestimoService'; import { clienteService } from '../services/clienteService'; import { livroService } from '../services/livroService'; import { addDias, fmtData, fmtDataHora } from '../utils/format'
 export default function Emprestimos() {
@@ -189,7 +190,7 @@ export default function Emprestimos() {
 
   {lista.loading ? <Loading /> : lista.error ? <Alert tipo="erro">{lista.error}</Alert> : <Table rows={emprestimosFiltrados}
   cols={[{ h: 'Cliente', r: e => e.cliente }, { h: 'Livro', r: e => e.livro }, { h: 'Exemplar', r: e => e.exemplar }, { h: 'Retirada', r: e => fmtDataHora(e.dataEmprestimo) }, { h: 'Previsto', r: e => fmtData(e.dataPrevistaDevolucao) }, { h: 'Devolvido', r: e => fmtDataHora(e.dataDevolucao) }, { h: 'Atraso', r: e => e.atraso ? `${e.atraso} d` : '—' }, { h: 'Status', r: e => <Badge s={e.status} /> },
-    { h: 'Ação', r: e => e.status === 'devolvido' ? '—' : <button className="font-medium text-leaf-dark hover:underline underline-offset-2" onClick={() => setDev(e)}>Devolver</button> }]} />}</Card>
+    { h: 'Ação', r: e => e.status === 'devolvido' ? '—' : <button type="button" title="Registrar devolução" className="btn-ghost !p-2" onClick={() => setDev(e)}>Devolver</button> }]} />}</Card>
   <Modal
   open={!!dev}
   titulo="Confirmar devolução"

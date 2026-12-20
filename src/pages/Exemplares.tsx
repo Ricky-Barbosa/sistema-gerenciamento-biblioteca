@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Plus, Search, Loader2, History } from 'lucide-react';
+import { Plus, Search, Loader2, History, Pencil } from 'lucide-react';
 
 import {
   Card,
@@ -60,6 +60,8 @@ export default function Exemplares() {
   const [open, setOpen] = useState(false);
   const [msg, setMsg] = useState('');
   const [erro, setErro] = useState('');
+  const [exemplarEdicao, setExemplarEdicao] =
+    useState<ExemplarView | null>(null);
 
   const [exemplarSelecionado, setExemplarSelecionado] =
     useState<ExemplarView | null>(null);
@@ -69,7 +71,6 @@ export default function Exemplares() {
   const [erroHistorico, setErroHistorico] = useState('');
   const [buscaHistorico, setBuscaHistorico] = useState('');
 
-
   const {
     register,
     handleSubmit,
@@ -78,27 +79,86 @@ export default function Exemplares() {
   } = useForm<F>({
     resolver: zodResolver(schema),
     defaultValues: {
+      livroId: '',
+      localizacao: '',
       estado: 'bom'
     }
   });
+
+  const abrirNovo = () => {
+    setErro('');
+    setMsg('');
+    setExemplarEdicao(null);
+
+    reset({
+      livroId: '',
+      localizacao: '',
+      estado: 'bom'
+    });
+
+    setOpen(true);
+  };
+
+  const abrirEdicao = (exemplar: ExemplarView) => {
+    setErro('');
+    setMsg('');
+    setExemplarEdicao(exemplar);
+
+    reset({
+      livroId: String(exemplar.livroId),
+      localizacao: exemplar.localizacao,
+      estado: exemplar.estado
+    });
+
+    setOpen(true);
+  };
+
+  const fecharFormulario = () => {
+    if (isSubmitting) return;
+
+    setOpen(false);
+    setExemplarEdicao(null);
+    setErro('');
+    reset({
+      livroId: '',
+      localizacao: '',
+      estado: 'bom'
+    });
+  };
 
   const salvar = handleSubmit(async d => {
     setErro('');
 
     try {
-      await exemplarService.criar({
-        livroId: +d.livroId,
-        localizacao: d.localizacao,
-        estado: d.estado
-      });
+      if (exemplarEdicao) {
+        await exemplarService.atualizar(exemplarEdicao.id, {
+          localizacao: d.localizacao,
+          estado: d.estado
+        });
+
+        setMsg('Exemplar atualizado com sucesso.');
+      } else {
+        await exemplarService.criar({
+          livroId: +d.livroId,
+          localizacao: d.localizacao,
+          estado: d.estado
+        });
+
+        setMsg('Exemplar cadastrado com sucesso.');
+        livros.reload();
+      }
 
       setOpen(false);
-      reset();
-      setMsg('Exemplar cadastrado com sucesso.');
+      setExemplarEdicao(null);
+      reset({
+        livroId: '',
+        localizacao: '',
+        estado: 'bom'
+      });
+
       reload();
-      livros.reload();
     } catch (e: any) {
-      setErro(e.message);
+      setErro(e.message || 'Não foi possível salvar o exemplar.');
     }
   });
 
@@ -128,7 +188,7 @@ export default function Exemplares() {
   };
 
   const historicoFiltrado = historico.filter(item =>
-  item.cliente.toLowerCase().includes(buscaHistorico.trim().toLowerCase())
+    item.cliente.toLowerCase().includes(buscaHistorico.trim().toLowerCase())
   );
 
   return <>
@@ -136,13 +196,7 @@ export default function Exemplares() {
       titulo="Exemplares"
       sub="Cada cópia física, com seu próprio código e situação"
       action={
-        <button
-          className="btn"
-          onClick={() => {
-            setErro('');
-            setOpen(true);
-          }}
-        >
+        <button className="btn" onClick={abrirNovo}>
           <Plus size={16} />
           Novo exemplar
         </button>
@@ -197,7 +251,6 @@ export default function Exemplares() {
               r: e => nomeEstado[e.estado]
             },
             {
-
               h: 'Situação',
               r: e => <Badge s={e.status} />
             },
@@ -217,7 +270,21 @@ export default function Exemplares() {
                   aria-label={`Consultar histórico de ${e.codigoPatrimonio}`}
                   onClick={() => abrirHistorico(e)}
                 >
-                  <History size={17} />
+                  <History size={14} />
+                </button>
+              )
+            },
+            {
+              h: 'Ações',
+              r: e => (
+                <button
+                  type="button"
+                  className="btn-ghost !p-2"
+                  title="Editar exemplar"
+                  aria-label={`Editar exemplar ${e.codigoPatrimonio}`}
+                  onClick={() => abrirEdicao(e)}
+                >
+                  <Pencil size={15} />
                 </button>
               )
             }
@@ -254,6 +321,7 @@ export default function Exemplares() {
             <h3 className="font-semibold text-ink mb-3">
               Registro de devoluções
             </h3>
+
             <div className="relative mb-4">
               <Search
                 size={16}
@@ -312,6 +380,7 @@ export default function Exemplares() {
                     <p className="text-xs text-stone-500">
                       Registrado por: {item.bibliotecario}
                     </p>
+
                     <p className="text-xs text-stone-500">
                       Devolvido por: {item.cliente}
                     </p>
@@ -326,39 +395,42 @@ export default function Exemplares() {
 
     <Modal
       open={open}
-      titulo="Novo exemplar"
-      onClose={() => !isSubmitting && setOpen(false)}
+      titulo={exemplarEdicao ? 'Editar exemplar' : 'Novo exemplar'}
+      onClose={fecharFormulario}
     >
       <form onSubmit={salvar} noValidate className="space-y-3">
         {erro && <Alert tipo="erro">{erro}</Alert>}
 
-        <div>
-          <label
-            htmlFor="ex-l"
-            className="mb-1 block text-sm font-medium"
-          >
-            Obra <span className="text-red-600">*</span>
-          </label>
+        {!exemplarEdicao && (
+          <div>
+            <label
+              htmlFor="ex-l"
+              className="mb-1 block text-sm font-medium"
+            >
+              Obra <span className="text-red-600">*</span>
+            </label>
 
-          <select
-            id="ex-l"
-            className="inp"
-            {...register('livroId')}
-          >
-            <option value="">Selecione…</option>
-            {livros.data?.map(l => (
-              <option key={l.id} value={l.id}>
-                {l.titulo}
-              </option>
-            ))}
-          </select>
+            <select
+              id="ex-l"
+              className="inp"
+              {...register('livroId')}
+            >
+              <option value="">Selecione…</option>
 
-          {errors.livroId && (
-            <p className="mt-1 text-xs text-red-600">
-              {errors.livroId.message}
-            </p>
-          )}
-        </div>
+              {livros.data?.map(l => (
+                <option key={l.id} value={l.id}>
+                  {l.titulo}
+                </option>
+              ))}
+            </select>
+
+            {errors.livroId && (
+              <p className="mt-1 text-xs text-red-600">
+                {errors.livroId.message}
+              </p>
+            )}
+          </div>
+        )}
 
         <div>
           <label
@@ -401,7 +473,7 @@ export default function Exemplares() {
             type="button"
             className="btn-ghost"
             disabled={isSubmitting}
-            onClick={() => setOpen(false)}
+            onClick={fecharFormulario}
           >
             Cancelar
           </button>
@@ -413,7 +485,7 @@ export default function Exemplares() {
                 Salvando…
               </>
             ) : (
-              'Cadastrar exemplar'
+              exemplarEdicao ? 'Salvar alterações' : 'Cadastrar exemplar'
             )}
           </button>
         </div>

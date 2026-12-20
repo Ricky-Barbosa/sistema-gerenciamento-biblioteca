@@ -214,6 +214,63 @@ def clientes_create():
         raise ApiError('Data de nascimento inválida.', 422)
     i = x('INSERT INTO clientes (nome,cpf,email,telefone,data_nascimento,data_cadastro) VALUES (%s,%s,%s,%s,%s,%s)', (s(d, 'nome', True, 150), cpf, s(d, 'email', True, 150), s(d, 'telefone', True, 30), nasc, now()))
     return (jsonify(cli(q('SELECT * FROM clientes WHERE id=%s', (i,), one=True))), 201)
+@app.put('/api/clientes/<int:i>')
+@api
+def clientes_update(i):
+    d = body()
+
+    cliente = q(
+        'SELECT * FROM clientes WHERE id=%s FOR UPDATE',
+        (i,),
+        one=True
+    )
+
+    if not cliente:
+        raise ApiError('Cliente não encontrado.', 404)
+
+    cpf = re.sub(r'\D', '', s(d, 'cpf', True))
+
+    if not cpf_ok(cpf):
+        raise ApiError('CPF inválido.', 422)
+
+    if q(
+        'SELECT 1 FROM clientes WHERE cpf=%s AND id<>%s',
+        (cpf, i),
+        one=True
+    ):
+        raise ApiError('CPF já cadastrado para outro cliente.', 409)
+
+    try:
+        nasc = datetime.strptime(
+            s(d, 'dataNascimento', True),
+            '%Y-%m-%d'
+        ).date()
+    except ValueError:
+        raise ApiError('Data de nascimento inválida.', 422)
+
+    x(
+        '''
+        UPDATE clientes
+        SET nome=%s, cpf=%s, email=%s, telefone=%s,
+            data_nascimento=%s
+        WHERE id=%s
+        ''',
+        (
+            s(d, 'nome', True, 150),
+            cpf,
+            s(d, 'email', True, 150),
+            s(d, 'telefone', True, 30),
+            nasc,
+            i
+        )
+    )
+
+    return jsonify(cli(q(
+        'SELECT * FROM clientes WHERE id=%s',
+        (i,),
+        one=True
+    )))
+
 
 @app.patch('/api/clientes/<int:i>/status')
 @api
@@ -449,6 +506,48 @@ def exemplares_create():
         jsonify(ex(q(ESQL + ' WHERE e.id=%s', (i,), one=True))),
         201
     )
+
+
+@app.put('/api/exemplares/<int:i>')
+@api
+def exemplares_update(i):
+    d = body()
+
+    # Busca e bloqueia o exemplar durante a atualização
+    exemplar = q(
+        'SELECT * FROM exemplares WHERE id=%s FOR UPDATE',
+        (i,),
+        one=True
+    )
+
+    if not exemplar:
+        raise ApiError('Exemplar não encontrado.', 404)
+
+    # Valida o estado físico
+    estado = s(d, 'estado', True)
+
+    if estado not in ('novo', 'bom', 'regular', 'danificado'):
+        raise ApiError('Estado físico inválido.', 422)
+
+    # Atualiza somente localização e estado físico
+    x(
+        '''
+        UPDATE exemplares
+        SET localizacao=%s, estado=%s
+        WHERE id=%s
+        ''',
+        (
+            s(d, 'localizacao', mx=120) or None,
+            estado,
+            i
+        )
+    )
+
+    # Retorna o exemplar atualizado
+    return jsonify(
+        ex(q(ESQL + ' WHERE e.id=%s', (i,), one=True))
+    )
+
 
 @app.patch('/api/exemplares/<int:i>/status')
 @api
@@ -728,5 +827,6 @@ def cfg_put():
         x('REPLACE INTO configuracoes (chave,valor) VALUES (%s,%s)', (col, v))
     return jsonify(cfg_out())
 
+print(app.url_map)
 if __name__ == '__main__':
     app.run(host='127.0.0.1', port=int(os.getenv('PORT', 3000)))

@@ -11,5 +11,24 @@ export const clienteService = {
     if (db.clientes.some(c => c.cpf === d.cpf.replace(/\D/g, ''))) throw new Error('CPF já cadastrado.')
     const c: Cliente = { ...d, cpf: d.cpf.replace(/\D/g, ''), id: db.clientes.length + 1, dataCadastro: new Date().toISOString(), status: 'ativo' }; db.clientes.push(c); return c
   },
+  
+    async atualizar(id: number, d: Omit<Cliente, 'id' | 'dataCadastro' | 'status'>): Promise<Cliente> {
+    if (!env.demo) return (await api.put(`/clientes/${id}`, d)).data
+
+    const cliente = db.clientes.find(c => c.id === id)
+
+    if (!cliente) throw new Error('Cliente não encontrado.')
+
+    const cpf = d.cpf.replace(/\D/g, '')
+
+    if (db.clientes.some(c => c.id !== id && c.cpf === cpf)) {
+      throw new Error('CPF já cadastrado.')
+    }
+
+    Object.assign(cliente, { ...d, cpf })
+
+    return cliente
+  },
+
   async alterarStatus(id: number, status: 'ativo' | 'inativo') { if (!env.demo) return api.patch(`/clientes/${id}/status`, { status }); db.clientes.find(c => c.id === id)!.status = status }
 }

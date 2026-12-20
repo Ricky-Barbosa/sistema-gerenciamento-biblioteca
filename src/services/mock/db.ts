@@ -99,3 +99,22 @@ export function criarExemplar(p: {
 
   return e;
 }
+
+export function editarExemplar(
+  id: number,
+  p: {
+    localizacao: string;
+    estado: Exemplar['estado'];
+  }
+): Exemplar {
+  const e = exemplares.find(x => x.id === id);
+
+  if (!e) {
+    throw new Error('Exemplar não encontrado.');
+  }
+
+  e.localizacao = p.localizacao;
+  e.estado = p.estado;
+
+  return e;
+}
